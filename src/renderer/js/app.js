@@ -332,7 +332,7 @@
       state.lastDiffResult = result;
       renderDiff();
       updateStats(result.stats);
-      if (result.identical) showWarning(window.SkyDiffI18n.t("textsIdentical"));
+      if (result.identical) showWarning(window.SkyDiffI18n.t(result.lineEndingsDiffer ? "onlyLineEndingsDiffer" : "textsIdentical"));
       return result;
     } catch (error) {
       if (currentRevision === revision) {
@@ -343,9 +343,8 @@
     } finally {
       if (currentRevision === revision) {
         setBusy(false);
-        if (state.lastDiffResult && state.lastDiffResult.detailLimited) {
-          $("#compareStatus").textContent = window.SkyDiffI18n.t("detailLimited");
-        }
+        const notes = ["lineEndingsDiffer", "detailLimited"].filter((key) => state.lastDiffResult && state.lastDiffResult[key]);
+        if (notes.length) $("#compareStatus").textContent = notes.map((key) => window.SkyDiffI18n.t(key)).join(" ");
       }
     }
   }

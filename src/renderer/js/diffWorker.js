@@ -28,7 +28,7 @@ function page(index = 0) {
   const rows = result.rows.slice(start, start + PAGE_SIZE).map((row, offset) => row.type === "placeholder"
     ? { type: row.type, count: row.count, index: start + offset }
     : { original: previewSide(row.original), modified: previewSide(row.modified) });
-  return { rows, page: index, pages, totalRows: result.rows.length, stats: result.stats, identical: result.identical, detailLimited: result.detailLimited };
+  return { rows, page: index, pages, totalRows: result.rows.length, stats: result.stats, identical: result.identical, detailLimited: result.detailLimited, lineEndingsDiffer: result.lineEndingsDiffer };
 }
 
 globalThis.onmessage = ({ data: { id, type, payload } }) => {

@@ -86,3 +86,18 @@ test("invalid active exclusion regex fails explicitly while disabled and literal
   options.excludePatterns[0] = { pattern: "[", isRegex: false, enabled: true };
   assert.equal(engine().compute("[old", "[new", options).identical, true);
 });
+
+test("files that only differ in line endings are not reported as fully changed", () => {
+  const same = engine().compute("a\r\nb\r\n", "a\nb\n", {});
+  assert.equal(same.identical, true);
+  assert.equal(same.lineEndingsDiffer, true);
+
+  const changed = engine().compute("a\nb\n", "a\r\nc\r\n", {});
+  assert.deepEqual({ ...changed.stats }, { added: 1, removed: 1 });
+  assert.equal(changed.modifiedText, "a\nc\n");
+
+  const bothCrlf = engine().compute("a\r\nb\r\n", "a\r\nb\r\n", {});
+  assert.equal(bothCrlf.lineEndingsDiffer, false);
+  assert.equal(bothCrlf.originalText, "a\r\nb\r\n");
+  assert.equal(engine().compute("a", "a\r\nb", {}).lineEndingsDiffer, false);
+});

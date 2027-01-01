@@ -12,6 +12,15 @@
     return text.split("\n");
   }
 
+  /**
+   * 한쪽만 CRLF를 쓰면 내용이 같아도 모든 줄이 다르다고 나오는데, 화면에는 차이가 보이지 않는다.
+   * (Monaco 입력창은 한 문서의 줄바꿈을 한 가지로 통일하므로 섞인 경우는 첫 줄바꿈으로 판단해도 된다.)
+   */
+  function hasDifferentLineEndings(original, modified) {
+    const usesCrlf = (text) => text[text.indexOf("\n") - 1] === "\r";
+    return original.includes("\n") && modified.includes("\n") && usesCrlf(original) !== usesCrlf(modified);
+  }
+
   function escapeRegExp(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
@@ -238,6 +247,11 @@
    */
   function compute(originalTextRaw, modifiedTextRaw, options = {}) {
     options = { ...options, inlineDeadline: Date.now() + 1500, detailLimited: false };
+    const lineEndingsDiffer = hasDifferentLineEndings(originalTextRaw, modifiedTextRaw);
+    if (lineEndingsDiffer) {
+      originalTextRaw = originalTextRaw.replaceAll("\r\n", "\n");
+      modifiedTextRaw = modifiedTextRaw.replaceAll("\r\n", "\n");
+    }
     const originalText = preprocess(originalTextRaw, options);
     const modifiedText = preprocess(modifiedTextRaw, options);
 
@@ -258,7 +272,7 @@
     const stats = computeStats(rows);
     const identical = stats.added === 0 && stats.removed === 0;
 
-    return { rows, stats, identical, originalText, modifiedText, detailLimited: options.detailLimited };
+    return { rows, stats, identical, originalText, modifiedText, detailLimited: options.detailLimited, lineEndingsDiffer };
   }
 
   function toUnifiedPatch(originalText, modifiedText, originalName, modifiedName, options = {}) {

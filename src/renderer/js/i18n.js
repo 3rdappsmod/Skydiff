@@ -96,6 +96,8 @@
     githubRepo: { ko: "GitHub 저장소", en: "GitHub repository" },
 
     enterTextToCompare: { ko: "비교할 텍스트를 입력해주세요.", en: "Please enter text to compare." },
+    lineEndingsDiffer: { ko: "줄바꿈 형식(CRLF/LF)의 차이는 비교에서 제외했습니다.", en: "Line ending differences (CRLF/LF) are ignored." },
+    onlyLineEndingsDiffer: { ko: "줄바꿈 형식(CRLF/LF)만 다르고 내용은 동일합니다.", en: "The texts only differ in their line endings (CRLF/LF)." },
     textsIdentical: { ko: "두 텍스트가 동일합니다.", en: "The two texts are identical." },
     emptyStatePlaceholder: {
       ko: "원본과 수정본을 입력하면 비교 결과가 여기에 표시됩니다.",
