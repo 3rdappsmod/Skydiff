@@ -45,9 +45,13 @@ function createWindow() {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: true
     }
   });
+
+  // 입력창 밖에 놓은 파일이나 텍스트 속 링크가 앱 화면을 대체하면 작업 내용이 사라진다.
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  mainWindow.webContents.on("will-navigate", (event) => event.preventDefault());
 
   if (bounds.maximized) mainWindow.maximize();
 

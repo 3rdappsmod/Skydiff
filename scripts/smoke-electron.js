@@ -71,6 +71,10 @@ app.on("browser-window-created", (_event, window) => {
         original.setValue("loading drop");
         document.getElementById("originalEditor").dispatchEvent(new DragEvent("drop", { dataTransfer: transfer, bubbles: true, cancelable: true }));
         await waitFor(() => original.getValue() === "가나다\\n");
+        // A file dropped outside the editors or a link must not replace the app and its contents.
+        location.href = "file:///";
+        window.open("file:///");
+        await new Promise(resolve => setTimeout(resolve, 300));
         modified.setValue("가마바\\n");
         await new Promise(resolve => setTimeout(resolve, 400));
         check(!document.querySelector("[data-change]"), "Compared before the Compare button");
@@ -120,6 +124,7 @@ app.on("browser-window-created", (_event, window) => {
       for (let attempt = 0; attempt < 100 && !fs.existsSync(outputPath); attempt++) {
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
+      assert.equal(BrowserWindow.getAllWindows().length, 1, "A link opened another window");
       const patch = fs.readFileSync(outputPath, "utf8");
       assert.match(patch, /-가나다/);
       assert.match(patch, /\+가마바/);
