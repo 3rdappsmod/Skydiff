@@ -28,6 +28,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: 태그와 앱 버전 확인
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
       - name: 빌드 및 GitHub Releases 게시
         run: npx electron-builder ${{ matrix.flag }} --publish always
         env:

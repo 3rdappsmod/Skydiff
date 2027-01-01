@@ -1,7 +1,9 @@
 name: Dependabot auto-merge
 
+# GitHub blocks pull_request_target in public repositories by default since 2026-12-02.
+# Dependabot's pull_request runs only get the write access requested in permissions below.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main, master]
 
 permissions:
@@ -11,7 +13,7 @@ permissions:
 
 jobs:
   auto-merge:
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -20,7 +22,7 @@ jobs:
     steps:
       - name: Dependabot 메타데이터 조회
         id: metadata
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
 
